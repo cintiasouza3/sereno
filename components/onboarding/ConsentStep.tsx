@@ -12,7 +12,7 @@ export function ConsentStep({ onNext }: { onNext: (c: Consents) => void }) {
       <p className="text-sm text-muted">Este app é uma ferramenta de bem-estar. <strong>Não substitui</strong> acompanhamento psicológico ou psiquiátrico.</p>
       <label className="flex gap-3 text-sm"><input type="checkbox" checked={c.lgpd} onChange={set('lgpd')} /> Concordo com a política de privacidade e o uso dos meus dados para usar o app. (obrigatório)</label>
       <label className="flex gap-3 text-sm"><input type="checkbox" checked={c.contato} onChange={set('contato')} /> Aceito receber mensagens de apoio no meu WhatsApp.</label>
-      <label className="flex gap-3 text-sm"><input type="checkbox" checked={c.personalizacao} onChange={set('personalizacao')} /> Permito usar sinais gerais (sem meus textos) para personalizar o conteúdo.</label>
+      <label className="flex gap-3 text-sm"><input type="checkbox" checked={c.personalizacao} onChange={set('personalizacao')} /> Permito usar sinais gerais para personalizar o conteúdo.</label>
       <button disabled={!c.lgpd} onClick={() => onNext(c)} className="rounded-calm bg-sage px-6 py-3 text-white disabled:opacity-40">
         Continuar
       </button>
