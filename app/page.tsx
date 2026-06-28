@@ -32,6 +32,9 @@ export default function Home() {
         <h2 className="text-sm font-medium text-muted">Sua evolução</h2>
         <MoodChart points={points} />
       </section>
+      <Link href="/ajustes" className="text-center text-sm text-muted underline">
+        Ajustar meus lembretes
+      </Link>
     </main>
   )
 }
