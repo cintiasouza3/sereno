@@ -19,3 +19,28 @@ const serwist = new Serwist({
 })
 
 serwist.addEventListeners()
+
+// Reflexão recebida do servidor (pré-pronto; ativado quando o backend de push existir).
+self.addEventListener('push', (event) => {
+  let payload: { title?: string; body?: string } = {}
+  try {
+    payload = event.data ? event.data.json() : {}
+  } catch {
+    payload = {}
+  }
+  const title = payload.title ?? 'Sereno'
+  const body = payload.body ?? 'Um lembrete gentil para você.'
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: 'sereno-reflexao',
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(self.clients.openWindow('/'))
+})
