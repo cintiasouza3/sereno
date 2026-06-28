@@ -13,7 +13,9 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Serwist 
 
 Implementado: fundação do projeto, tokens de design (paleta calma + modo noturno), schema Supabase, validação, captura de lead + evento `lead.novo`, PWA instalável, fluxo de onboarding completo (welcome → consentimento → captura → instalação → notificação).
 
-Próximas fases: check-in de humor + gráfico, notificações push agendadas, gamificação acolhedora.
+**Modo atual — armazenamento no navegador:** enquanto o Supabase não está conectado, o onboarding guarda o lead e a fila de eventos no `localStorage` (`lib/local-store.ts`) e roda ponta a ponta sem backend. Quando houver credenciais reais (`isSupabaseConfigured()` verdadeiro), o mesmo fluxo passa a gravar também no Supabase, sem mudança de código.
+
+Próximas fases: check-in de humor + gráfico, notificações push agendadas, gamificação acolhedora, e o sync da fila local → Supabase.
 
 ## Setup
 
@@ -45,7 +47,7 @@ npm run build      # build de produção (Webpack, gera o service worker)
 
 ```bash
 npm test           # unit (Vitest): validação, captura de lead, detecção de dispositivo
-npm run e2e        # E2E (Playwright): fluxo de onboarding — requer .env.local com Supabase real + login anônimo habilitado
+npm run e2e        # E2E (Playwright): fluxo de onboarding — roda em modo local (sem Supabase)
 ```
 
 Para rodar o E2E pela primeira vez: `npx playwright install chromium`.

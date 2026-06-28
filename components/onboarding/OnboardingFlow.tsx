@@ -1,8 +1,9 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabaseBrowser } from '@/lib/supabase/client'
+import { supabaseBrowser, isSupabaseConfigured } from '@/lib/supabase/client'
 import { saveLead } from '@/lib/leads'
+import { saveLocalProfile, queueEvent } from '@/lib/local-store'
 import { WelcomeStep } from './WelcomeStep'
 import { ConsentStep, type Consents } from './ConsentStep'
 import { LeadCaptureStep } from './LeadCaptureStep'
@@ -20,18 +21,37 @@ export function OnboardingFlow() {
 
   async function handleLead(data: { nome: string; whatsapp: string }) {
     setSaving(true); setError(null)
-    const { data: auth, error: authErr } = await supabaseBrowser.auth.signInAnonymously()
-    if (authErr || !auth.user) { setSaving(false); return setError('Não foi possível continuar. Tente de novo.') }
-    const res = await saveLead(supabaseBrowser, {
-      userId: auth.user.id,
+
+    // Por enquanto: guarda tudo no navegador (sem depender do Supabase).
+    saveLocalProfile({
       nome: data.nome,
       whatsapp: data.whatsapp,
       consentLgpd: consents.lgpd,
       consentContato: consents.contato,
       consentPersonalizacao: consents.personalizacao,
     })
+    queueEvent('lead.novo', { nome: data.nome, whatsapp: data.whatsapp, consent_contato: consents.contato })
+
+    // Quando o Supabase real estiver conectado, grava lá também (best-effort, não bloqueia).
+    if (isSupabaseConfigured()) {
+      try {
+        const { data: auth } = await supabaseBrowser.auth.signInAnonymously()
+        if (auth?.user) {
+          await saveLead(supabaseBrowser, {
+            userId: auth.user.id,
+            nome: data.nome,
+            whatsapp: data.whatsapp,
+            consentLgpd: consents.lgpd,
+            consentContato: consents.contato,
+            consentPersonalizacao: consents.personalizacao,
+          })
+        }
+      } catch {
+        // mantém apenas o registro local por enquanto
+      }
+    }
+
     setSaving(false)
-    if (!res.ok) return setError(res.error)
     setStep('install')
   }
 
