@@ -1,26 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Paleta calma — modo claro */
+  --bg: #FAF8F5;          /* off-white/cream */
+  --surface: #FFFFFF;
+  --text: #2C2B33;
+  --muted: #6B6A72;
+  --sage: #7FB5A6;        /* primária verde-água */
+  --lavender: #B8A9D9;    /* secundária */
+  --peach: #F2C9B8;       /* acento */
+  --sky: #AED4E6;         /* acento */
+  --radius-calm: 18px;
+}
+
+[data-theme="night"] {
+  /* Modo noturno — ansiedade ataca de madrugada */
+  --bg: #1A1B2E;
+  --surface: #23243B;
+  --text: #ECEBF2;
+  --muted: #A6A5B8;
+  --sage: #8FC7B7;
+  --lavender: #C4B6E4;
+  --peach: #E6B6A4;
+  --sky: #9CC6DA;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-sage: var(--sage);
+  --color-lavender: var(--lavender);
+  --color-peach: var(--peach);
+  --color-sky: var(--sky);
+  --radius-calm: var(--radius-calm);
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html, body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Respeitar quem prefere menos movimento (app calmo) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
