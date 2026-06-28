@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sereno
 
-## Getting Started
+PWA (app instalável, sem lojas) de autoconhecimento emocional para o nicho de **ansiedade**. É a **isca digital gratuita** de um funil: captura o lead (nome + WhatsApp, com consentimento LGPD) no onboarding, cria hábito diário de check-in de humor e alimenta o **ZapMan**, que conduz a venda do bundle "App Premium + Comunidade VIP".
 
-First, run the development server:
+> Spec de design: [`../docs/superpowers/specs/2026-06-28-app-ansiedade-pwa-design.md`](../docs/superpowers/specs/2026-06-28-app-ansiedade-pwa-design.md)
+> Plano (Fase 1): [`../docs/superpowers/plans/2026-06-28-app-sereno-mvp-fase1-fundacao-onboarding.md`](../docs/superpowers/plans/2026-06-28-app-sereno-mvp-fase1-fundacao-onboarding.md)
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Serwist (PWA / service worker, via Webpack) · Supabase (Postgres + Auth anônima) · Vitest (unit) · Playwright (E2E).
+
+## Status (Fase 1)
+
+Implementado: fundação do projeto, tokens de design (paleta calma + modo noturno), schema Supabase, validação, captura de lead + evento `lead.novo`, PWA instalável, fluxo de onboarding completo (welcome → consentimento → captura → instalação → notificação).
+
+Próximas fases: check-in de humor + gráfico, notificações push agendadas, gamificação acolhedora.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.local.example .env.local   # preencha com as credenciais reais do Supabase do ZapMan
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` precisa de:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Passos no painel do Supabase (uma vez)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Aplicar o schema:** rode `supabase/migrations/0001_sereno_schema.sql` no SQL Editor (cria as tabelas `sereno_*` com RLS e a tabela de eventos consumida pelo ZapMan).
+2. **Habilitar login anônimo:** Authentication → Providers → ative **Anonymous sign-ins** (necessário para o onboarding criar o usuário e gravar o lead).
 
-## Learn More
+## Rodar
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run dev        # http://localhost:3000 (redireciona para /onboarding na 1ª visita)
+npm run build      # build de produção (Webpack, gera o service worker)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> O build usa `--webpack` porque o plugin PWA (Serwist) engancha no Webpack; o Next.js 16 usa Turbopack por padrão, que não roda o plugin.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Testes
 
-## Deploy on Vercel
+```bash
+npm test           # unit (Vitest): validação, captura de lead, detecção de dispositivo
+npm run e2e        # E2E (Playwright): fluxo de onboarding — requer .env.local com Supabase real + login anônimo habilitado
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Para rodar o E2E pela primeira vez: `npx playwright install chromium`.
